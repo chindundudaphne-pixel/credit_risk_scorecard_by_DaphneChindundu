@@ -15,5 +15,7 @@ pymongo
 certifi
 pymongo[srv]
 dagshub
+pyodbc
 python-multipart
+sqlalchemy
 -e .

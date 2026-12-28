@@ -1,4 +1,7 @@
 # Byte-compiled / optimized / DLL files
+*.csv
+*.bacpac
+.ipynb_checkpoints/
 __pycache__/
 *.py[codz]
 *$py.class
