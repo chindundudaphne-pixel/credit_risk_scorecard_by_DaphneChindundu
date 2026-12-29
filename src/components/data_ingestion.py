@@ -9,6 +9,11 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from dataclasses import dataclass
 
+#from src.components.data_transformation import DataTransformation
+#from src.components.data_transformation import DataTransformationConfig
+
+#from src.components.model_trainer import ModelTrainerConfig
+#from src.components.model_trainer import ModelTrainer
 
 @dataclass
 class DataIngestionConfig:
@@ -47,6 +52,14 @@ class DataIngestion:
         except Exception as e:
             raise CustomException(e,sys)
         
-if __name__=="__main__":
-    obj=DataIngestion()
-    train_data,test_data=obj.initiate_data_ingestion()
+if __name__ == "__main__":
+    from src.components.data_transformation import DataTransformation
+    from src.components.model_trainer import ModelTrainer
+
+    train_path, test_path = DataIngestion().initiate_data_ingestion()
+    train_arr, test_arr, _ = DataTransformation().initiate_data_transformation(
+        train_path, test_path)
+    print(train_arr.shape, test_arr.shape)
+
+    metrics = ModelTrainer().initiate_model_trainer(train_arr, test_arr)
+    print(metrics)

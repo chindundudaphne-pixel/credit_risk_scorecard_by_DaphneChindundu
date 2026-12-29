@@ -51,10 +51,3 @@ class WoETransformer(TransformerMixin, BaseEstimator):
             {c: self._bin(c, X[c]).map(self.woe_[c]).fillna(0) for c in self.cols_},
             index=X.index)
 
-model = Pipeline([("woe", WoETransformer(min_iv=0)),
-                  ("model", LogisticRegression(max_iter=1000))])
-model.fit(X_train[final_cols], y_train)
-
-joblib.dump({"model": model, "features": final_cols,
-             "threshold": 0.1493, "factor": factor, "offset": offset},
-            "scorecard.joblib")

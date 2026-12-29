@@ -29,7 +29,7 @@ FINAL_FEATURES = [
 
 def clean_and_engineer(df):
     """Row-by-row cleaning and features, used for training and prediction."""
-    df = df.replace("XNA", np.nan)
+    df = df.replace("XNA", np.nan).copy()
     df["DAYS_EMPLOYED"] = df["DAYS_EMPLOYED"].replace(365243, np.nan)
 
     df["credit_to_goods"] = df["AMT_CREDIT"] / df["AMT_GOODS_PRICE"]
@@ -86,10 +86,3 @@ class DataTransformation:
             raise CustomException(e, sys)
 
 
-if __name__ == "__main__":
-    from src.components.data_transformation import DataTransformation
-
-    train_path, test_path = DataIngestion().initiate_data_ingestion()
-    train_arr, test_arr, _ = DataTransformation().initiate_data_transformation(
-        train_path, test_path)
-    print(train_arr.shape, test_arr.shape)
