@@ -1,119 +1,169 @@
-## END TO END CREDIT RISK SCORECARD PROJECT
+# 💳 Home Credit Risk Scorecard
 
-# Home Credit Risk Scorecard
+![Python](https://img.shields.io/badge/Python-3.14-blue)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-WoE%20%2B%20Logistic%20Regression-orange)
+![Flask](https://img.shields.io/badge/Flask-Web%20App-black)
+![Render](https://img.shields.io/badge/Deployed%20on-Render-46E3B7)
 
-## Overview
-This project predicts how likely a loan applicant is to have difficulty
-repaying. It compares several machine learning models and builds a simple,
-explainable credit scorecard.
+An end-to-end machine learning project that estimates how likely a loan
+applicant is to have difficulty repaying, using an explainable credit
+scorecard.
 
-## Problem Statement
+### 🚀 [Try the live app](https://credit-risk-scorecard-by-daphnechindundu.onrender.com/)
+
+*The free server may take a little while to load after being idle.*
+
+---
+
+## 🎯 Problem Statement
 Many people have little or no credit history. Lenders may reject them even
-though they could repay, or give them loans they will struggle with. Can we
-use application and credit bureau data to predict who is likely to have
-repayment difficulties?
+though they could repay, or give them loans they will struggle with. Can
+application and credit bureau data predict who is likely to have repayment
+difficulties?
 
-## Objectives
-- Prepare and combine the data and create useful new features.
-- Compare different machine learning models.
-- Build a credit scorecard that is easy to explain.
-- Find the factors most strongly linked to repayment difficulty.
+## 📊 Data
+From Kaggle's "Home Credit Default Risk" competition.
 
-## Data
-The data comes from the Kaggle "Home Credit Default Risk" competition.
+| Table | Rows | Columns | One row per |
+|---|---|---|---|
+| `application_train` | 307,511 | 122 | loan application |
+| `bureau` | 1,716,428 | 17 | credit with another lender |
 
-- `application_train` has 307,511 rows and 122 columns, one row per loan
-  application.
-- `bureau` has 1,716,428 rows and 17 columns, one row per credit with another
-  lender.
+`bureau` was summarised per applicant in SQL Server and left joined to
+`application_train`, giving **307,511 rows and 130 columns**.
 
-The `bureau` data was summarised per applicant in SQL Server using T-SQL and
-left joined to `application_train`, giving 307,511 rows and 130 columns.
+`TARGET = 1` means payment difficulties. Only about **8%** of applicants are
+in this group.
 
-`TARGET` = 1 means the client had payment difficulties. Only about 8% of
-clients are in this group, so the data is imbalanced.
+## ⚙️ Pipeline
 
-## Method
-1. **Cleaning:** replaced `XNA` and the fake value `365243` in
-   `DAYS_EMPLOYED` with missing values.
-2. **Feature engineering:** created ratios and summaries for affordability,
-   job stability, external scores and existing debt.
-3. **Splitting:** kept 80% for training and 20% for testing.
-4. **Preparation:** handled missing values, grouped rare categories, encoded
-   text, scaled numbers and removed highly correlated columns.
-5. **Model comparison:** tested Logistic Regression, Decision Tree, Random
-   Forest, Gradient Boosting, AdaBoost and LightGBM with cross-validation on
-   50,000 training rows.
-6. **Scorecard:** used Weight of Evidence (WoE), Information Value (IV) and
-   Logistic Regression.
-7. **Tuning:** tuned LightGBM.
-8. **Final test:** tested the two final models on the unseen test data.
+```mermaid
+flowchart LR
+    A[SQL Server join] --> B[Ingestion]
+    B --> C[Validation]
+    C --> D[Cleaning and WoE]
+    D --> E[Logistic Regression]
+    E --> F[Flask app on Render]
+```
 
-## Results
-ROC AUC shows how well a model ranks risky clients above safer ones. A score
-of 0.5 is random guessing and 1.0 is perfect.
+## 🔬 Approach
+1. **Cleaning:** treated `XNA` and `365243` (in `DAYS_EMPLOYED`) as missing.
+2. **Feature engineering:** built affordability, external score and debt features.
+3. **Splitting:** 80% training and 20% testing, stratified on `TARGET`.
+4. **Model comparison:** Logistic Regression, Decision Tree, Random Forest,
+   Gradient Boosting, AdaBoost and LightGBM, using cross-validation on a
+   sample of 50,000 training rows.
+5. **Scorecard:** Weight of Evidence, Information Value and Logistic
+   Regression with 27 features.
+6. **Benchmark:** a tuned LightGBM model.
 
-| Model (test data) | ROC AUC | Gini | KS | PR AUC | Precision | Recall |
+## 🏆 Results on Unseen Test Data
+
+| Model | ROC AUC | Gini | KS | PR AUC | Precision | Recall |
 |---|---|---|---|---|---|---|
-| Tuned LightGBM | 0.763 | 0.527 | 0.392 | 0.249 | 0.249 | 0.419 |
+| Tuned LightGBM | **0.763** | 0.527 | 0.392 | 0.249 | 0.249 | 0.419 |
 | WoE Scorecard | 0.750 | 0.500 | 0.377 | 0.230 | 0.229 | 0.417 |
 
-Both models found about 42% of clients with difficulties. About 1 in 4 of
-the clients they flagged actually had difficulties.
+The scorecard was chosen for the app because each decision is easy to
+explain, and its ROC AUC is only 0.013 lower. The deployed pipeline
+reproduces this ROC AUC, with precision 0.230 and recall 0.410.
 
-## Key Findings
+## 💡 Key Findings
 - External credit scores were the strongest predictors.
-- Filling missing values made very little difference in the models tested
-  with and without it.
-- On the training data, 26.1% of clients in the lowest-scoring tenth had
-  difficulties, compared with 1.4% in the highest.
-- LightGBM performed best, but the scorecard was close.
+- On the training data, **26.1%** of the lowest-scoring tenth had payment
+  difficulties, compared with **1.4%** of the highest.
+- Both models found about **42%** of risky applicants at their thresholds.
+- Just under 1 in 4 flagged applicants actually had difficulties.
 
-## The Scorecard
-The scorecard uses 27 features. A **higher score means lower risk**. A score
-of 600 means odds of 20 good clients to 1 with difficulties, and every 20
-extra points doubles those odds.
+## 🧮 Reading the Score
+A **higher score means lower risk**. A score of 600 means odds of 20 good
+applicants to 1 with difficulties. Every extra 20 points doubles those odds.
 
-## Recommendation
-Use the **WoE scorecard** where decisions must be explained, with LightGBM as
-a benchmark. The models should support human decisions, not replace them.
-
-## Fairness
-Gender, age, family status and an age-based ratio were removed from the two
-final models. Other columns may still reflect them, and fairness was not
+## ⚖️ Fairness
+Gender, age, family status and an age-based ratio were removed from the final
+models. Other features may still reflect them, and fairness has not been
 formally tested.
 
-## Limitations
+## ⚠️ Limitations
+- This is a portfolio demo and must not be used for real lending decisions.
+- The strongest predictors are anonymised external scores that applicants
+  would not know.
 - Only two of the available tables were used.
 - Model comparison and tuning used a sample of the training data.
-- Only a few LightGBM settings were tried.
-- Gradient Boosting was not tuned because it was too slow on my laptop.
-- The thresholds balance precision and recall (F1), not real business costs.
-- Many risky clients are still missed.
+- Thresholds maximise F1, not real business costs.
+- Many risky applicants are still missed.
 - `TARGET` measures payment difficulty, not necessarily full default.
-- The data only shows outcomes for loans that were given, not rejected ones.
-- The results may not apply to other lenders or countries.
+- Outcomes are only known for loans that were given.
 
-## Future Improvements
-- Add `previous_application` and `installments_payments`.
-- Tune the models more.
-- Choose thresholds using the cost of each type of mistake.
-- Check fairness and the accuracy of predicted probabilities.
+## 📁 Project Structure
+```
+├── app.py                  # Flask app
+├── templates/              # Web pages
+├── src/
+│   ├── components/         # Ingestion, validation, transformation, training
+│   ├── pipeline/           # Prediction pipeline
+│   ├── woe.py              # Weight of Evidence transformer
+│   └── utils.py
+├── notebooks/eda.ipynb     # Exploration and model comparison
+├── artifacts/              # Saved model and preprocessor
+├── requirements.txt        # App requirements
+└── requirements-dev.txt    # Development requirements
+```
 
-## How to Run
-1. Download the data from Kaggle and load it into SQL Server.
-2. Run the SQL script `[your_script.sql]`.
-3. Export the joined table to CSV.
-4. Install the packages:
+## 🛠️ Run It Locally
+```bash
+git clone https://github.com/chindundudaphne-pixel/credit_risk_scorecard_by_DaphneChindundu.git
+cd credit_risk_scorecard_by_DaphneChindundu
+pip install -r requirements.txt
+python app.py
+```
+Then open `http://127.0.0.1:5000`.
+
+**To retrain:**
+1. Download the Kaggle data and load it into SQL Server.
+2. Aggregate and join the tables (query below), then export to
+   `notebooks/data/application_train_bureau.csv`.
+3. Run:
+   ```bash
+   pip install -r requirements-dev.txt
+   python -m src.components.data_ingestion
    ```
-   pip install pandas numpy scikit-learn lightgbm matplotlib sqlalchemy pyodbc jupyter
-   ```
-5. Open `[your_notebook.ipynb]`, update the file path and run the cells in
-   order.
 
-## Tools Used
-SQL Server, T-SQL, Python, pandas, NumPy, scikit-learn, LightGBM, Matplotlib
-and Jupyter.
+<details>
+<summary>SQL aggregation query</summary>
 
-## Author
-Daphne Chindundu
+```sql
+WITH bureau_agg AS (
+    SELECT SK_ID_CURR,
+        COUNT(*) AS bureau_credit_count,
+        SUM(CASE WHEN CREDIT_ACTIVE = 'Active' THEN 1 ELSE 0 END) AS active_credit_count,
+        MAX(CREDIT_DAY_OVERDUE) AS max_days_overdue,
+        SUM(AMT_CREDIT_SUM) AS total_credit,
+        SUM(AMT_CREDIT_SUM_DEBT) AS total_debt,
+        MAX(DAYS_CREDIT) AS most_recent_credit_day
+    FROM dbo.bureau
+    GROUP BY SK_ID_CURR
+)
+SELECT a.*,
+    CASE WHEN b.SK_ID_CURR IS NULL THEN 0 ELSE 1 END AS has_bureau_record,
+    COALESCE(b.bureau_credit_count, 0) AS bureau_credit_count,
+    COALESCE(b.active_credit_count, 0) AS active_credit_count,
+    b.max_days_overdue, b.total_credit, b.total_debt,
+    b.total_debt / NULLIF(b.total_credit, 0) AS debt_to_credit_ratio,
+    b.most_recent_credit_day
+INTO dbo.application_train_bureau
+FROM dbo.application_train AS a
+LEFT JOIN bureau_agg AS b ON a.SK_ID_CURR = b.SK_ID_CURR;
+```
+</details>
+
+## 🗺️ Roadmap
+- [x] Modular training pipeline with data validation
+- [x] Flask app deployed on Render
+- [ ] Experiment tracking with MLflow
+- [ ] Docker
+- [ ] Automated tests with GitHub Actions
+- [ ] Add `previous_application` and `installments_payments`
+
+## 👩‍💻 Author
+**Daphne Chindundu** · [GitHub](https://github.com/chindundudaphne-pixel)
