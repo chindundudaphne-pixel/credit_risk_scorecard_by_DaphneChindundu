@@ -152,6 +152,11 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
+# MLflow
+mlflow.db
+mlruns/
+mlartifacts/
+
 # Environments
 artifacts/*
 !artifacts/model.pkl

@@ -1,5 +1,6 @@
 import os
 import sys
+import mlflow
 from dataclasses import dataclass
 
 import numpy as np
@@ -63,6 +64,20 @@ class ModelTrainer:
                      "factor": factor,
                      "offset": 600 - factor * np.log(20)},
             )
+
+            mlflow.set_tracking_uri("sqlite:///mlflow.db")
+            mlflow.set_experiment("credit_risk_scorecard")
+
+            with mlflow.start_run(run_name="woe_logistic_regression"):
+                mlflow.log_params({
+                    "model": "LogisticRegression",
+                    "C": model.C,
+                    "max_iter": model.max_iter,
+                    "n_features": X_train.shape[1],
+                })
+                mlflow.log_metrics(metrics)
+                mlflow.log_artifact(self.model_trainer_config.trained_model_file_path)
+                mlflow.log_artifact(os.path.join("artifacts", "preprocessor.pkl"))
             return metrics
 
         except Exception as e:

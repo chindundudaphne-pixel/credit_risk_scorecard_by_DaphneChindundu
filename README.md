@@ -160,7 +160,7 @@ LEFT JOIN bureau_agg AS b ON a.SK_ID_CURR = b.SK_ID_CURR;
 ## 🗺️ Roadmap
 - [x] Modular training pipeline with data validation
 - [x] Flask app deployed on Render
-- [ ] Experiment tracking with MLflow
+- [x] Experiment tracking with MLflow
 - [ ] Docker
 - [ ] Automated tests with GitHub Actions
 - [ ] Add `previous_application` and `installments_payments`
