@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 0 15px; }
+    input, select { width: 100%; padding: 6px; }
+    small { color: #555; }
+  </style>
+</head>
+<body>
+  {% set help = {
+    "AMT_CREDIT": "Total amount of the loan being applied for.",
+    "AMT_ANNUITY": "The regular repayment on this loan (usually monthly).",
+    "AMT_GOODS_PRICE": "Price of the item the loan will buy, such as a fridge or car.",
+    "EXT_SOURCE_1": "Anonymised score from an outside provider, 0 to 1. A lender would fetch this automatically. For a demo, try 0.5 or leave empty.",
+    "EXT_SOURCE_2": "A second anonymised outside score, 0 to 1. Try 0.2 (riskier) or 0.7 (safer).",
+    "EXT_SOURCE_3": "A third anonymised outside score, 0 to 1. Higher is generally safer.",
+    "years_employed": "How long the applicant has been in their current job.",
+    "years_registration": "Time since the applicant changed their registration details.",
+    "years_id": "Time since the applicant changed their identity document.",
+    "days_phone": "Days since the applicant changed phone.",
+    "OWN_CAR_AGE": "Leave empty if they do not own a car.",
+    "bureau_credit_count": "All past and current loans or cards with other lenders. Enter 0 if none.",
+    "active_credit_count": "How many of those are still open.",
+    "debt_to_credit_ratio": "Amount still owed divided by total credit. Owing 4,000 of 15,000 is 0.27.",
+    "max_days_overdue": "Largest number of days overdue on any of those credits.",
+    "days_recent_credit": "Days since they last applied for credit elsewhere.",
+    "FLOORSMAX_AVG": "Scaled building information from 0 to 1, not an actual floor count.",
+    "FLOORSMIN_MEDI": "Scaled building information from 0 to 1, not an actual floor count.",
+    "REGION_RATING_CLIENT_W_CITY": "Lender's rating of where they live. In this data, 3 was riskier than 1.",
+    "REG_CITY_NOT_LIVE_CITY": "1 if their permanent address and contact address are in different cities.",
+    "FLAG_DOCUMENT_3": "1 if they provided a certain document. The data does not say which."
+  } %}
+
+  {% set titles = {
+    "NAME_EDUCATION_TYPE": "Highest education",
+    "NAME_INCOME_TYPE": "Source of income",
+    "OCCUPATION_TYPE": "Occupation",
+    "ORGANIZATION_TYPE": "Type of employer"
+  } %}
+
+  <h1>Loan Applicant Risk Score</h1>
+  <p>Portfolio demo only. Leave a box empty if the value is unknown.
+     Money amounts use the same currency units as the training data.</p>
+
+  <form action="{{ url_for('predict_datapoint') }}" method="post">
+    {% for name, label, required in numbers %}
+      <p><label>{{ label }}<br>
+        <input type="number" step="any" min="0" name="{{ name }}"
+               value="{{ values.get(name, '') }}" {% if required %}required{% endif %}>
+      </label><br><small>{{ help[name] }}</small></p>
+    {% endfor %}
+
+    {% for name, label, items in choices %}
+      <p><label>{{ label }}<br>
+        <select name="{{ name }}">
+          {% for item in items %}
+            <option {% if values.get(name) == item|string %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </label><br><small>{{ help[name] }}</small></p>
+    {% endfor %}
+
+    {% for name, items in options.items() %}
+      <p><label>{{ titles[name] }}<br>
+        <select name="{{ name }}">
+          <option value="">Unknown</option>
+          {% for item in items %}
+            <option {% if values.get(name) == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </label></p>
+    {% endfor %}
+
+    <button type="submit">Get risk score</button>
+  </form>
+
+  {% if result %}
+    <h2>Score: {{ result.score }} (higher is safer)</h2>
+    <p>Probability of payment difficulty: {{ result.probability }}%</p>
+    <p>{{ "Flagged for review" if result.flagged else "Not flagged" }}</p>
+    <p>Main factors raising risk: {{ result.reasons|join(", ") or "none" }}</p>
+  {% endif %}
+</body>
+</html>

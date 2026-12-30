@@ -5,7 +5,6 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from src.components.data_ingestion import DataIngestion
 from src.exception import CustomException
 from src.logger import logging
 from src.utils import save_object

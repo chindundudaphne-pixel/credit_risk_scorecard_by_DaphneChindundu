@@ -2,6 +2,7 @@
 
 import os
 import sys
+
 from src.exception import CustomException
 from src.logger import logging
 import pandas as pd
@@ -53,10 +54,17 @@ class DataIngestion:
             raise CustomException(e,sys)
         
 if __name__ == "__main__":
+    
+    from src.components.data_validation import DataValidation
     from src.components.data_transformation import DataTransformation
     from src.components.model_trainer import ModelTrainer
 
     train_path, test_path = DataIngestion().initiate_data_ingestion()
+
+    validator = DataValidation()
+    validator.validate(train_path)
+    validator.validate(test_path)
+
     train_arr, test_arr, _ = DataTransformation().initiate_data_transformation(
         train_path, test_path)
     print(train_arr.shape, test_arr.shape)
